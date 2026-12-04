@@ -14,7 +14,6 @@ public class PdnProfileTests
 {
     private const string PacketAudioBlock = Fixtures.PacketAudioBlock;
 
-    private const string PacketAudioBlockR2 = Fixtures.PacketAudioBlockR2;
 
     [Fact]
     public void Audio_and_ptt_profile_wires_the_aux_connector_and_nothing_else()
@@ -93,9 +92,9 @@ public class PdnProfileTests
         f.CommandModeFlowControl.Should().Be(DataFlowControl.None);
         f.GetRxTapOutNode().Should().Be(2);
         f.TapOutUnmute.Should().Be(TapOutUnmute.ExceptOnPtt);
-        f.GetEptt1TapInNode().Should().Be(13);
-        // the packet-defaults audio block with the tap-out point moved to R2, byte for byte
-        Convert.ToHexString(f.Image.Require(0x3B, 0).Data).Should().Be(PacketAudioBlockR2);
+        f.GetEptt1TapInNode().Should().Be(12);
+        // the packet-defaults audio block, byte for byte
+        Convert.ToHexString(f.Image.Require(0x3B, 0).Data).Should().Be(PacketAudioBlock);
         // the keying line lives on the options connector and nowhere else: the AUX_GPI1 input
         // audio-and-ptt (and so pdn-basic) programs is released, so a floating aux pin cannot key it.
         f.GetDigitalIoRole(DigitalIoLine.IopGpio1).Should().Be(DigitalIoRole.ExternalPtt1Input);
@@ -445,12 +444,29 @@ public class PdnProfileTests
         FieldConsole.Get(f, "txtimer").Should().Be("0");
     }
 
+    [Fact]
+    public void Every_profile_uses_receive_tap_R2_and_transmit_tap_T12()
+    {
+        // R2 is after the per-width scaler and T12 goes through it, so the pair is level-stable across widths.
+        foreach (Action<CodeplugFields> profile in new Action<CodeplugFields>[]
+                 { f => f.ApplyAudioAndPtt(), f => f.ApplyPdnBasic(), f => f.ApplyPdnExtra(), f => f.ApplyPdnInternal() })
+        {
+            CodeplugFields f = Fixtures.Open(Fixtures.DefaultDigitalIoTable);
+
+            profile(f);
+
+            f.GetRxTapOutNode().Should().Be(2);
+            f.GetEptt1TapInNode().Should().Be(12);
+            f.TapOutUnmute.Should().Be(TapOutUnmute.ExceptOnPtt);
+        }
+    }
+
     private static void AudioAndPttAreWiredForTheAuxConnector(CodeplugFields f)
     {
         Convert.ToHexString(f.Image.Require(0x3B, 0).Data).Should().Be(PacketAudioBlock);
-        f.GetRxTapOutNode().Should().Be(1);                 // Rx tap out R1
+        f.GetRxTapOutNode().Should().Be(2);                 // Rx tap out R2
         f.TapOutUnmute.Should().Be(TapOutUnmute.ExceptOnPtt);
-        f.GetEptt1TapInNode().Should().Be(13);              // EPTT1 tap in T13
+        f.GetEptt1TapInNode().Should().Be(12);              // EPTT1 tap in T12
         f.RxTapOutInverted.Should().BeFalse();
         f.Eptt1TapInInverted.Should().BeFalse();
         f.GetDigitalIoRole(DigitalIoLine.AuxGpi1).Should().Be(DigitalIoRole.ExternalPtt1Input);

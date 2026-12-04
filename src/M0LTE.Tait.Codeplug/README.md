@@ -70,12 +70,12 @@ ones. `audio-and-ptt` is exposed on its own for a radio that needs only the wiri
 settings are already right, or one being set up for an external modem without the CCDI side.
 
 - **`audio-and-ptt`** wires the modem to the **auxiliary connector**: the
-  `audio packet-defaults` block (Rx tap-out **R1**, type Split so the speaker keeps working, unmute
-  **Except on PTT**; EPTT1 tap-in **T13**), **AUX_GPI1 as an active-low External PTT 1 input** (the line
+  `audio packet-defaults` block (Rx tap-out **R2**, type Split so the speaker keeps working, unmute
+  **Except on PTT**; EPTT1 tap-in **T12**; R2 is after the radio's per-width scaler and T12 goes through it, so the level is the same at every channel width, and Tait recommend the pair for mixed widths), **AUX_GPI1 as an active-low External PTT 1 input** (the line
   a soundcard interface or TNC keys), and **External PTT 1 transmitting Data from the Audio Tap In**
   rather than Voice from the aux mic - without that last one the line keys the radio but puts the wrong
   audio on air. Those three records - 0x19, 0x37 and 0x3B - come out byte-identical to a CPS save of the
-  same configuration on a default TM8100 codeplug. It never touches the data record. It also programs
+  same configuration on a default TM8100 codeplug, apart from the two tap numbers in 0x3B (the save used R1 and T13). It never touches the data record. It also programs
   the front-panel **F1 key to Squelch Override** (see [Function keys](#function-keys)) and winds the
   **Tx timer out to its 250-second maximum** (see [Tx timer](#tx-timer)) - neither is part of the
   wiring, but both are wanted on every radio these profiles provision, and this is the one they all
@@ -98,8 +98,8 @@ settings are already right, or one being set up for an external modem without th
   sound-card plus serial interface on the internal options connector). On top of `pdn-extra` it moves the
   data port off Mic and onto Internal Options with no flow control, routes the audio for a sound-card modem (Rx
   tap-out **R2** split, flat discriminator audio, unmuted Except on PTT so the modem hears every burst
-  from its first millisecond and does its own carrier detect; EPTT1 tap-in T13 - the `audio
-  packet-defaults` block with the tap point moved to R2), and programs **IOP_GPIO1 as an active-low External PTT 1 input**, the
+  from its first millisecond and does its own carrier detect; EPTT1 tap-in T12 - the same `audio
+  packet-defaults` block as the other profiles), and programs **IOP_GPIO1 as an active-low External PTT 1 input**, the
   line the board's PTT transistor pulls low. Because the keying line moves onto the options connector
   it also **releases AUX_GPI1** back to Unassigned - the input `audio-and-ptt`, and so `pdn-basic`,
   programs for a modem on the auxiliary connector - so only the board can key the radio and a floating

@@ -551,8 +551,8 @@ public class CodeplugFieldsTests
             .Should().Be(Fixtures.PacketAudioBlock);
         ItemCount(image, 0x3B).Should().Be(4);
         // The fields we can read match the recommended config.
-        f.GetRxTapOutNode().Should().Be(1);        // Rx tap out R1
-        f.GetEptt1TapInNode().Should().Be(13);     // EPTT1 tap in T13
+        f.GetRxTapOutNode().Should().Be(2);        // Rx tap out R2
+        f.GetEptt1TapInNode().Should().Be(12);     // EPTT1 tap in T12
         f.TapOutUnmute.Should().Be(TapOutUnmute.ExceptOnPtt);
         f.RxTapOutInverted.Should().BeFalse();
         f.Eptt1TapInInverted.Should().BeFalse();
