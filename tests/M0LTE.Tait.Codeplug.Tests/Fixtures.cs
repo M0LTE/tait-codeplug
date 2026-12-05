@@ -24,7 +24,7 @@ internal static class Fixtures
     // The three Programmable I/O records as a factory-default TM8100 (DBVer 0095) holds them, and as
     // the CPS saves them once the aux-connector packet wiring is set by hand. The pair is a matched
     // before/after of exactly one CPS edit - External PTT 1 to Data / Audio Tap In, AUX_GPI1 to
-    // Input / External PTT 1 / active Low, Rx tap-out R1 unmuted Except on PTT, EPTT1 tap-in T13 -
+    // Input / External PTT 1 / active Low, Rx tap-out R1 unmuted Except on PTT, EPTT1 tap-in T13 (the profiles now use R2 and T12) -
     // and no other record in the file differs, which is what makes it a byte-exact target.
 
     /// <summary>PTT table (0x19): three 31-bit entries, all Voice / AUX MIC.</summary>
@@ -36,11 +36,8 @@ internal static class Fixtures
     /// <summary>Audio block (0x3B): Rx tap-out None unmuted On PTT, EPTT1 tap-in None.</summary>
     public const string DefaultAudioBlock = "000100C000800000400080000020004000001000";
 
-    /// <summary>Audio block with Rx tap-out R1 / Split / Except on PTT and EPTT1 tap-in T13.</summary>
-    public const string PacketAudioBlock = "000100C1088000004000003A0020004000001000";
-
-    /// <summary>The same block with the tap-out point moved to R2 for the internal options board.</summary>
-    public const string PacketAudioBlockR2 = "000100C2088000004000003A0020004000001000";
+    /// <summary>Audio block with Rx tap-out R2 / Split / Except on PTT and EPTT1 tap-in T12 (a CPS save with R1 and T13 differs only in those two node numbers).</summary>
+    public const string PacketAudioBlock = "000100C208800000400000380020004000001000";
 
     // The three Key Settings records as a factory-default TM8100 (DBVer 0094) holds them, and as the
     // CPS saves them once F1 alone is set to Squelch Override. Another matched before/after of exactly

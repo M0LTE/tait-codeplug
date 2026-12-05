@@ -404,7 +404,7 @@ static void PrintUsage()
     Console.WriteLine("  patch   <port> profile <name>          live-apply an upgrade profile");
     Console.WriteLine();
     Console.WriteLine("upgrade profiles (leave RF/channels untouched; adjust the bauds for your setup):");
-    Console.WriteLine("  audio-and-ptt the aux-connector modem wiring: audio taps R1/split/except-on-PTT + T13,");
+    Console.WriteLine("  audio-and-ptt the aux-connector modem wiring: audio taps R2/split/except-on-PTT + T12,");
     Console.WriteLine("              AUX_GPI1 = External PTT 1, EPTT1 transmits data from the tap in, F1 = squelch");
     Console.WriteLine("              override, Tx timer 250s (the max). Carried by all three below, so every");
     Console.WriteLine("              profile sets that key and that timer.");

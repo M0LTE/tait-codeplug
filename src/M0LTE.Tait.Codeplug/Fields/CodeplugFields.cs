@@ -401,11 +401,12 @@ public sealed class CodeplugFields
     /// <summary>
     /// Set the audio I/O (Programmable I/O -&gt; Audio) to the audio routing the amateur-packet community
     /// has settled on over time. This is a convention, not a CPS feature - the CPS knows nothing about
-    /// packet radio; it is just a specific set of the item-59 audio fields: Rx row tap-out R1 (type
-    /// D-Split, unmute Except-on-PTT), EPTT1 row tap-in T13 (type A-Bypass In, unmute On-PTT, tap-out
+    /// packet radio; it is just a specific set of the item-59 audio fields: Rx row tap-out R2 (type
+    /// D-Split, unmute Except-on-PTT), EPTT1 row tap-in T12 (type A-Bypass In, unmute On-PTT, tap-out
     /// None type C-Bypass Out), Mic PTT and EPTT2 at defaults, all inversion disabled. The audio-IO
     /// block is self-contained, so applying this record configures the routing regardless of the rest of
-    /// the codeplug. The exact bytes were validated to reproduce a CPS save of that manual configuration.
+    /// the codeplug. The record was validated byte for byte against a CPS save of this configuration with taps R1 and T13;
+    /// R2 and T12 change only the two node numbers, which are the same fields.
     /// </summary>
     public void ApplyPacketAudioDefaults()
     {
@@ -418,15 +419,15 @@ public sealed class CodeplugFields
 
     private static readonly byte[] PacketAudioRecord =
     {
-        0x00, 0x01, 0x00, 0xC1, 0x08, 0x80, 0x00, 0x00, 0x40, 0x00,
-        0x00, 0x3A, 0x00, 0x20, 0x00, 0x40, 0x00, 0x00, 0x10, 0x00,
+        0x00, 0x01, 0x00, 0xC2, 0x08, 0x80, 0x00, 0x00, 0x40, 0x00,
+        0x00, 0x38, 0x00, 0x20, 0x00, 0x40, 0x00, 0x00, 0x10, 0x00,
     };
 
     /// <summary>
     /// Wire the modem to the auxiliary connector: the "audio-and-ptt" profile, and the wiring a
     /// soundcard or TNC deployment on that connector uses. It applies the
-    /// <see cref="ApplyPacketAudioDefaults"/> audio block (Rx tap-out R1, type Split so the speaker
-    /// keeps working, unmute Except on PTT; EPTT1 tap-in T13), programs AUX_GPI1 as an active-low
+    /// <see cref="ApplyPacketAudioDefaults"/> audio block (Rx tap-out R2, type Split so the speaker
+    /// keeps working, unmute Except on PTT; EPTT1 tap-in T12), programs AUX_GPI1 as an active-low
     /// External PTT 1 input - the line the modem's PTT keys - and sets External PTT 1 to transmit
     /// Data from the Audio Tap In rather than Voice from the aux mic, so keying that line actually
     /// puts the modem's audio on air.
@@ -443,7 +444,7 @@ public sealed class CodeplugFields
     /// own for a radio that needs the wiring and nothing else - one already running the data settings,
     /// or one being set up for an external modem without the CCDI side. It touches neither the data
     /// record nor the RF config: it changes the audio block (0x3B), one line of the digital I/O table
-    /// (0x37) and one entry of the PTT table (0x19) - those three reproduce, byte for byte, a CPS save
+    /// (0x37) and one entry of the PTT table (0x19) - those three reproduce, byte for byte, a CPS save (the audio block with taps R1 and T13, see above)
     /// of that configuration on an otherwise default TM8100 codeplug (DBVer 0095) - plus the three key
     /// items (0x0F, 0x03, 0x18), which likewise reproduce a CPS save of that key edit (DBVer 0094),
     /// and the first network's entry (0x15), which reproduces a CPS save of the timer edit.
@@ -524,10 +525,9 @@ public sealed class CodeplugFields
     /// routes the audio for a sound-card modem (Rx tap-out <b>R2</b>, flat discriminator audio ahead
     /// of de-emphasis and filtering, type Split so the speaker keeps working, unmuted Except on PTT so
     /// the modem hears every burst from its first millisecond and does its own carrier detect - the
-    /// muting Tait's 3DK manual specifies for an external modem; EPTT1 tap-in T13), and programs
+    /// muting Tait's 3DK manual specifies for an external modem; EPTT1 tap-in T12), and programs
     /// IOP_GPIO1 as an active-low External PTT 1 input, the line the board's PTT transistor pulls
-    /// low. The audio block is the <see cref="ApplyPacketAudioDefaults"/> record with the tap-out
-    /// point moved to R2. Because the keying line moves onto the options connector it also releases
+    /// low. The audio block is the <see cref="ApplyPacketAudioDefaults"/> record, the same R2 and T12 as the other pdn profiles. Because the keying line moves onto the options connector it also releases
     /// AUX_GPI1 - which <see cref="ApplyAudioAndPtt"/>, and so <see cref="ApplyPdnBasic"/>, programs as
     /// the External PTT 1 input for a modem on the auxiliary connector - back to Unassigned, so only
     /// the board can key the radio and a floating aux pin cannot. External PTT 1 itself stays set to
@@ -540,7 +540,6 @@ public sealed class CodeplugFields
         DataPort = DataPort.InternalOptions;
         CommandModeFlowControl = DataFlowControl.None;
         ApplyPacketAudioDefaults();
-        SetRxTapOutNode(2);
         SetDigitalIoRole(DigitalIoLine.AuxGpi1, DigitalIoRole.Unassigned);
         SetDigitalIoRole(DigitalIoLine.IopGpio1, DigitalIoRole.ExternalPtt1Input);
     }
